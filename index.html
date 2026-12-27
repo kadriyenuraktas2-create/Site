@@ -271,7 +271,9 @@ footer{padding-bottom:64px}
       <div id="sonuç" hidden>
         <p><strong>Mesaj henüz gönderilmedi.</strong> Göndermek için bir yol seçin.</p>
         <a class="btn" id="wa" href="https://wa.me/905323814097" target="_blank" rel="noopener">WhatsApp ile gönder</a>
-        <a class="btn boş" id="posta" href="mailto:Kural7654@gmail.com">E-posta ile gönder</a>
+        <button class="btn boş" type="button" id="posta">E-posta ile gönder</button>
+        <p id="durum" role="status" hidden></p>
+        <p style="font-size:.8rem;color:var(--gri)">E-posta ile gönderdiğiniz bilgiler FormSubmit hizmeti üzerinden bize iletilir ve size dönüş yapmak için kullanılır.</p>
         <textarea id="mesajMetni" readonly aria-label="Hazırlanan mesaj"></textarea>
         <button class="btn boş" type="button" id="kopyala">Metni kopyala</button>
       </div>
@@ -317,8 +319,20 @@ footer{padding-bottom:64px}
     $('mesajMetni').value='Konu: '+$('konu').value+'\nAd soyad: '+ad+'\nTelefon: '+tel+'\n\n'+ms;
     var q=encodeURIComponent($('mesajMetni').value);
     $('wa').href='https://wa.me/905323814097?text='+q;
-    $('posta').href='mailto:Kural7654@gmail.com?subject='+encodeURIComponent('Teklif talebi: '+$('konu').value)+'&body='+q;
+    $('durum').hidden=true;$('posta').disabled=false;$('posta').textContent='E-posta ile gönder';
     $('sonuç').hidden=false;$('kopyala').textContent='Metni kopyala';
+  });
+  $('posta').addEventListener('click',function(){
+    var b=this,d=$('durum');
+    function bitti(ok){
+      d.hidden=false;
+      d.textContent=ok?'Mesajınız bize ulaştı. En kısa sürede dönüş yapacağız.':'E-posta gönderilemedi. Lütfen WhatsApp ile yazın veya 0532 381 40 97 numarasını arayın.';
+      b.textContent=ok?'Gönderildi':'Tekrar dene';b.disabled=ok;
+    }
+    b.disabled=true;b.textContent='Gönderiliyor…';d.hidden=true;
+    fetch('https://formsubmit.co/ajax/Kural7654@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({_subject:'Teklif talebi: '+$('konu').value,_template:'table','Ad soyad':$('ad').value.trim(),Telefon:$('tel').value.trim(),Konu:$('konu').value,Mesaj:$('mesaj').value.trim()})})
+    .then(function(r){return r.json()}).then(function(j){bitti(String(j.success)==='true')}).catch(function(){bitti(false)});
   });
   $('kopyala').addEventListener('click',function(){
     var t=$('mesajMetni'),b=this;
